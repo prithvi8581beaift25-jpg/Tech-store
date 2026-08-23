@@ -33,6 +33,7 @@ button {
   cursor: pointer;
   border: none;
   background: none;
+  color: inherit;
 }
 
 ul {
@@ -220,4 +221,14 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+.form-field.has-error input,
+.form-field.has-error textarea {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  font-size: var(--fs-xs);
+  color: var(--color-error);
+  margin-top: -0.2rem;
 }

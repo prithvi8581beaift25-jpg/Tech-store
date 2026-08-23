@@ -42,7 +42,8 @@ function HeroSlideshow({ onViewProduct }) {
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="hero-slide-track">
-        <button
+          <button
+          key={activeProduct.id}
           className="hero-slide"
           onClick={() => onViewProduct(activeProduct.id)}
           aria-label={`View ${activeProduct.name}`}

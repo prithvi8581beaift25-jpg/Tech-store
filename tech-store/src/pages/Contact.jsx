@@ -1,17 +1,42 @@
 import { useState } from 'react'
 import Reveal from '../components/Reveal'
+import { isRequired, isValidEmail, minLength } from '../utils/validation'
 import './Contact.css'
 
 function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
+  const [errors, setErrors] = useState({})
   const [isSubmitted, setIsSubmitted] = useState(false)
 
   const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value })
+    if (errors[field]) {
+      setErrors((prev) => {
+        const updated = { ...prev }
+        delete updated[field]
+        return updated
+      })
+    }
+  }
+
+  const validate = () => {
+    const newErrors = {}
+    if (!isRequired(formData.name)) newErrors.name = 'Name is required'
+    if (!isRequired(formData.email)) newErrors.email = 'Email is required'
+    else if (!isValidEmail(formData.email)) newErrors.email = 'Enter a valid email address'
+    if (!isRequired(formData.message)) newErrors.message = 'Message is required'
+    else if (!minLength(formData.message, 10)) newErrors.message = 'Message must be at least 10 characters'
+    return newErrors
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    const validationErrors = validate()
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      return
+    }
+    setErrors({})
     setIsSubmitted(true)
   }
 
@@ -42,42 +67,42 @@ function Contact() {
           </Reveal>
 
           <Reveal>
-            <form className="contact-form glass" onSubmit={handleSubmit}>
+            <form className="contact-form glass" onSubmit={handleSubmit} noValidate>
               {isSubmitted ? (
                 <p className="contact-success">
                   Thanks! Your message has been sent. We'll get back to you soon.
                 </p>
               ) : (
                 <>
-                  <div className="form-field">
+                  <div className={`form-field ${errors.name ? 'has-error' : ''}`}>
                     <label htmlFor="name">Name</label>
                     <input
                       id="name"
                       type="text"
                       value={formData.name}
                       onChange={(e) => handleChange('name', e.target.value)}
-                      required
                     />
+                    {errors.name && <span className="field-error">{errors.name}</span>}
                   </div>
-                  <div className="form-field">
+                  <div className={`form-field ${errors.email ? 'has-error' : ''}`}>
                     <label htmlFor="email">Email</label>
                     <input
                       id="email"
                       type="email"
                       value={formData.email}
                       onChange={(e) => handleChange('email', e.target.value)}
-                      required
                     />
+                    {errors.email && <span className="field-error">{errors.email}</span>}
                   </div>
-                  <div className="form-field">
+                  <div className={`form-field ${errors.message ? 'has-error' : ''}`}>
                     <label htmlFor="message">Message</label>
                     <textarea
                       id="message"
                       rows="4"
                       value={formData.message}
                       onChange={(e) => handleChange('message', e.target.value)}
-                      required
                     ></textarea>
+                    {errors.message && <span className="field-error">{errors.message}</span>}
                   </div>
                   <button type="submit" className="btn btn-primary">Send Message</button>
                 </>

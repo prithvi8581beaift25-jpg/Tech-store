@@ -15,10 +15,23 @@ function App() {
   const [currentPage, setCurrentPage] = useState('home')
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedProductId, setSelectedProductId] = useState(null)
+  const [categoryFilter, setCategoryFilter] = useState(null)
+
+const navigateTo = (page) => {
+    setCategoryFilter(null)
+    setCurrentPage(page)
+    window.scrollTo(0, 0)
+  }
 
   const viewProduct = (id) => {
     setSelectedProductId(id)
     setCurrentPage('product-details')
+    window.scrollTo(0, 0)
+  }
+
+    const viewCategory = (categoryName) => {
+    setCategoryFilter(categoryName)
+    setCurrentPage('products')
     window.scrollTo(0, 0)
   }
 
@@ -28,36 +41,39 @@ function App() {
 
       <Navbar
         currentPage={currentPage}
-        onNavigate={setCurrentPage}
+        onNavigate={navigateTo}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
       />
 
       <main id="main-content" key={currentPage} className="page-fade">
-        {currentPage === 'home' && <Home onNavigate={setCurrentPage} onViewProduct={viewProduct} />}
-              {currentPage === 'products' && (
-        <Products
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          onViewProduct={viewProduct}
-        />
-      )}
+        {currentPage === 'home' && (
+          <Home onNavigate={navigateTo} onViewProduct={viewProduct} onViewCategory={viewCategory} />
+        )}
+        {currentPage === 'products' && (
+          <Products
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            onViewProduct={viewProduct}
+            initialCategory={categoryFilter}
+          />
+        )}
         {currentPage === 'about' && <About />}
         {currentPage === 'contact' && <Contact />}
-        {currentPage === 'cart' && <Cart onNavigate={setCurrentPage} />}
-        {currentPage === 'wishlist' && <Wishlist onNavigate={setCurrentPage} />}
+        {currentPage === 'cart' && <Cart onNavigate={navigateTo} />}
+        {currentPage === 'wishlist' && <Wishlist onNavigate={navigateTo} />}
         {currentPage === 'product-details' && (
           <ProductDetails
             key={selectedProductId}
             productId={selectedProductId}
-            onNavigate={setCurrentPage}
+            onNavigate={navigateTo}
             onViewProduct={viewProduct}
           />
         )}
-        {currentPage === 'checkout' && <Checkout onNavigate={setCurrentPage} />}
+        {currentPage === 'checkout' && <Checkout onNavigate={navigateTo} />}
       </main>
 
-      <Footer />
+            <Footer onNavigate={navigateTo} onViewCategory={viewCategory} />
       <Toast />
     </>
   )

@@ -33,13 +33,17 @@
   gap: 0.6rem;
 }
 
-.footer-col a {
+.footer-col button {
   font-size: var(--fs-sm);
   color: var(--color-text-secondary);
   transition: var(--transition-fast);
+  padding: 0;
+  text-align: left;
+  display: block;
+  width: 100%;
 }
 
-.footer-col a:hover {
+.footer-col button:hover {
   color: var(--color-text-primary);
 }
 

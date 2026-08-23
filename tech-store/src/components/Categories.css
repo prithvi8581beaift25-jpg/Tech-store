@@ -5,6 +5,7 @@
 }
 
 .category-card {
+  width: 100%;
   padding: var(--space-md);
   border-radius: var(--radius-md);
   text-align: center;

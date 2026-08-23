@@ -3,11 +3,11 @@ import Categories from '../components/Categories'
 import FeaturedProducts from '../components/FeaturedProducts'
 import Promo from '../components/Promo'
 
-function Home({ onNavigate, onViewProduct }) {
+function Home({ onNavigate, onViewProduct, onViewCategory }) {
   return (
     <>
       <Hero onNavigate={onNavigate} onViewProduct={onViewProduct} />
-      <Categories />
+      <Categories onCategoryClick={onViewCategory} />
       <FeaturedProducts onViewProduct={onViewProduct} />
       <Promo />
     </>

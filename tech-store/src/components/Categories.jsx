@@ -12,7 +12,7 @@ const categories = [
   { name: 'Gaming', count: 8, gradient: 'linear-gradient(135deg, #ef4444, #9333ea)' },
 ]
 
-function Categories() {
+function Categories({ onCategoryClick }) {
   return (
     <section className="section" id="categories">
       <div className="container">
@@ -20,7 +20,11 @@ function Categories() {
         <div className="categories-grid">
           {categories.map((category) => (
             <Reveal key={category.name}>
-              <CategoryCard category={category} icon={categoryIcons[category.name]} />
+              <CategoryCard
+                category={category}
+                icon={categoryIcons[category.name]}
+                onClick={() => onCategoryClick(category.name)}
+              />
             </Reveal>
           ))}
         </div>

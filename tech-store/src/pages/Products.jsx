@@ -20,8 +20,8 @@ const priceRanges = [
 
 const ratingOptions = [0, 4.5, 4, 3.5]
 
-function Products({ searchTerm, onSearchChange, onViewProduct }) {
-  const [selectedCategory, setSelectedCategory] = useState('All')
+function Products({ searchTerm, onSearchChange, onViewProduct, initialCategory }) {
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory || 'All')
   const [selectedBrands, setSelectedBrands] = useState([])
   const [selectedPriceLabel, setSelectedPriceLabel] = useState('All')
   const [selectedRating, setSelectedRating] = useState(0)

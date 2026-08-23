@@ -1,6 +1,6 @@
 import './Footer.css'
 
-function Footer() {
+function Footer({ onNavigate, onViewCategory }) {
   return (
     <footer className="footer">
       <div className="container footer-inner">
@@ -12,27 +12,26 @@ function Footer() {
         <div className="footer-col">
           <h4>Shop</h4>
           <ul>
-            <li><a href="#">Smartphones</a></li>
-            <li><a href="#">Laptops</a></li>
-            <li><a href="#">Accessories</a></li>
+            <li><button onClick={() => onNavigate('products')}>All Products</button></li>
+            <li><button onClick={() => onViewCategory('Smartphones')}>Smartphones</button></li>
+            <li><button onClick={() => onViewCategory('Laptops')}>Laptops</button></li>
+            <li><button onClick={() => onViewCategory('Gaming')}>Gaming</button></li>
           </ul>
         </div>
 
         <div className="footer-col">
           <h4>Company</h4>
           <ul>
-            <li><a href="#">About</a></li>
-            <li><a href="#">Careers</a></li>
-            <li><a href="#">Contact</a></li>
+            <li><button onClick={() => onNavigate('about')}>About Us</button></li>
+            <li><button onClick={() => onNavigate('contact')}>Contact Us</button></li>
           </ul>
         </div>
 
         <div className="footer-col">
-          <h4>Support</h4>
+          <h4>Quick Links</h4>
           <ul>
-            <li><a href="#">Help Center</a></li>
-            <li><a href="#">Returns</a></li>
-            <li><a href="#">Shipping</a></li>
+            <li><button onClick={() => onNavigate('cart')}>Cart</button></li>
+            <li><button onClick={() => onNavigate('wishlist')}>Wishlist</button></li>
           </ul>
         </div>
       </div>
