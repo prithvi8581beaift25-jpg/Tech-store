@@ -10,6 +10,8 @@
 .cart-item-image {
   width: 90px;
   height: 90px;
+  object-fit: cover;
+  display: block;
   border-radius: var(--radius-sm);
 }
 

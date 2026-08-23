@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Rating from '../components/Rating'
 import ProductGrid from '../components/ProductGrid'
 import { categoryGradients } from '../utils/categoryColors'
+import { getProductImagePath } from '../utils/productImage'
 import { useCart } from '../context/CartContext'
 import { useWishlist } from '../context/WishlistContext'
 import { products } from '../data/products'
@@ -14,6 +15,7 @@ function formatSpecLabel(key) {
 
 function ProductDetails({ productId, onNavigate, onViewProduct }) {
   const [quantity, setQuantity] = useState(1)
+  const [imageFailed, setImageFailed] = useState(false)
   const { cartItems, addToCart } = useCart()
   const { isInWishlist, toggleWishlist } = useWishlist()
 
@@ -21,7 +23,7 @@ function ProductDetails({ productId, onNavigate, onViewProduct }) {
 
   if (!product) {
     return (
-      <section className="section page-fade">
+      <section className="section">
         <div className="container cart-empty">
           <h1 className="section-title">Product Not Found</h1>
           <p>This product may have been removed.</p>
@@ -50,7 +52,7 @@ function ProductDetails({ productId, onNavigate, onViewProduct }) {
   }
 
   return (
-    <section className="section">
+    <section className="section page-fade">
       <div className="container">
         <button className="details-back" onClick={() => onNavigate('products')}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
@@ -62,10 +64,21 @@ function ProductDetails({ productId, onNavigate, onViewProduct }) {
 
         <div className="details-layout">
           <div className="details-image-wrapper">
-            <div
-              className="details-image"
-              style={{ background: categoryGradients[product.category] }}
-            ></div>
+            {imageFailed ? (
+              <div
+                className="details-image"
+                style={{ background: categoryGradients[product.category] }}
+                role="img"
+                aria-label={product.name}
+              ></div>
+            ) : (
+              <img
+                className="details-image"
+                src={getProductImagePath(product)}
+                alt={product.name}
+                onError={() => setImageFailed(true)}
+              />
+            )}
           </div>
 
           <div className="details-info">

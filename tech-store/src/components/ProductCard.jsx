@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import Rating from './Rating'
 import { categoryGradients } from '../utils/categoryColors'
+import { getProductImagePath } from '../utils/productImage'
 import { useCart } from '../context/CartContext'
 import { useWishlist } from '../context/WishlistContext'
 import './ProductCard.css'
@@ -7,6 +9,7 @@ import './ProductCard.css'
 function ProductCard({ product, onViewProduct }) {
   const { cartItems, addToCart, increaseQuantity, decreaseQuantity } = useCart()
   const { isInWishlist, toggleWishlist } = useWishlist()
+  const [imageFailed, setImageFailed] = useState(false)
 
   const cartItem = cartItems.find((item) => item.id === product.id)
   const inWishlist = isInWishlist(product.id)
@@ -18,16 +21,22 @@ function ProductCard({ product, onViewProduct }) {
 
   return (
     <div className="product-card glass">
-      <div
-        className="product-image-wrapper"
-        onClick={() => onViewProduct(product.id)}
-        role="img"
-        aria-label={product.name}
-      >
-        <div
-          className="product-image"
-          style={{ background: categoryGradients[product.category] }}
-        ></div>
+      <div className="product-image-wrapper" onClick={() => onViewProduct(product.id)}>
+        {imageFailed ? (
+          <div
+            className="product-image"
+            style={{ background: categoryGradients[product.category] }}
+            role="img"
+            aria-label={product.name}
+          ></div>
+        ) : (
+          <img
+            className="product-image"
+            src={getProductImagePath(product)}
+            alt={product.name}
+            onError={() => setImageFailed(true)}
+          />
+        )}
 
         {product.discount > 0 ? (
           <span className="product-badge">-{product.discount}%</span>

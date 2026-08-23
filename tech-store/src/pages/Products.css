@@ -50,7 +50,6 @@
   }
 }
 .products-empty-state {
-  grid-column: 1 / -1;
   text-align: center;
   padding: var(--space-2xl) var(--space-md);
   color: var(--color-text-secondary);

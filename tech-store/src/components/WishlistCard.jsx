@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import Rating from './Rating'
 import { categoryGradients } from '../utils/categoryColors'
+import { getProductImagePath } from '../utils/productImage'
 import { useCart } from '../context/CartContext'
 import { useWishlist } from '../context/WishlistContext'
 import './WishlistCard.css'
@@ -7,6 +9,7 @@ import './WishlistCard.css'
 function WishlistCard({ product }) {
   const { addToCart } = useCart()
   const { removeFromWishlist } = useWishlist()
+  const [imageFailed, setImageFailed] = useState(false)
 
   const handleMoveToCart = () => {
     addToCart(product)
@@ -26,10 +29,19 @@ function WishlistCard({ product }) {
         </svg>
       </button>
 
-      <div
-        className="wishlist-card-image"
-        style={{ background: categoryGradients[product.category] }}
-      ></div>
+      {imageFailed ? (
+        <div
+          className="wishlist-card-image"
+          style={{ background: categoryGradients[product.category] }}
+        ></div>
+      ) : (
+        <img
+          className="wishlist-card-image"
+          src={getProductImagePath(product)}
+          alt={product.name}
+          onError={() => setImageFailed(true)}
+        />
+      )}
 
       <div className="wishlist-card-info">
         <span className="product-brand">{product.brand}</span>

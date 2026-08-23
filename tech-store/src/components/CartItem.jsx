@@ -1,18 +1,30 @@
+import { useState } from 'react'
 import { useCart } from '../context/CartContext'
 import { categoryGradients } from '../utils/categoryColors'
+import { getProductImagePath } from '../utils/productImage'
 import './CartItem.css'
 
 function CartItem({ item }) {
   const { increaseQuantity, decreaseQuantity, removeFromCart } = useCart()
+  const [imageFailed, setImageFailed] = useState(false)
 
   const lineTotal = item.price * item.quantity
 
   return (
     <div className="cart-item glass">
-      <div
-        className="cart-item-image"
-        style={{ background: categoryGradients[item.category] }}
-      ></div>
+      {imageFailed ? (
+        <div
+          className="cart-item-image"
+          style={{ background: categoryGradients[item.category] }}
+        ></div>
+      ) : (
+        <img
+          className="cart-item-image"
+          src={getProductImagePath(item)}
+          alt={item.name}
+          onError={() => setImageFailed(true)}
+        />
+      )}
 
       <div className="cart-item-info">
         <span className="cart-item-brand">{item.brand}</span>
