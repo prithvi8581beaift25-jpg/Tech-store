@@ -1,4 +1,5 @@
 import CategoryCard from './CategoryCard'
+import Reveal from './Reveal'
 import { categoryIcons } from '../utils/categoryIcons'
 import './Categories.css'
 
@@ -18,11 +19,9 @@ function Categories() {
         <h2 className="section-title">Shop by Category</h2>
         <div className="categories-grid">
           {categories.map((category) => (
-            <CategoryCard
-              key={category.name}
-              category={category}
-              icon={categoryIcons[category.name]}
-            />
+            <Reveal key={category.name}>
+              <CategoryCard category={category} icon={categoryIcons[category.name]} />
+            </Reveal>
           ))}
         </div>
       </div>

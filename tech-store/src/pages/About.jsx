@@ -1,3 +1,4 @@
+import Reveal from '../components/Reveal'
 import './About.css'
 
 function About() {
@@ -13,18 +14,24 @@ function About() {
         </p>
 
         <div className="about-grid">
-          <div className="about-card glass">
-            <h3>Our Mission</h3>
-            <p>To make discovering and owning premium technology effortless, honest and enjoyable.</p>
-          </div>
-          <div className="about-card glass">
-            <h3>Quality First</h3>
-            <p>Every product on NEXORA is sourced from authorized channels, backed by full manufacturer warranty.</p>
-          </div>
-          <div className="about-card glass">
-            <h3>Customer Focused</h3>
-            <p>From browsing to checkout, we design every step around a smooth, transparent experience.</p>
-          </div>
+          <Reveal>
+            <div className="about-card glass">
+              <h3>Our Mission</h3>
+              <p>To make discovering and owning premium technology effortless, honest and enjoyable.</p>
+            </div>
+          </Reveal>
+          <Reveal>
+            <div className="about-card glass">
+              <h3>Quality First</h3>
+              <p>Every product on NEXORA is sourced from authorized channels, backed by full manufacturer warranty.</p>
+            </div>
+          </Reveal>
+          <Reveal>
+            <div className="about-card glass">
+              <h3>Customer Focused</h3>
+              <p>From browsing to checkout, we design every step around a smooth, transparent experience.</p>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import ProductCard from './ProductCard'
+import Reveal from './Reveal'
 import './ProductGrid.css'
 
 function ProductGrid({ products, onViewProduct }) {
@@ -9,7 +10,9 @@ function ProductGrid({ products, onViewProduct }) {
   return (
     <div className="product-grid">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} onViewProduct={onViewProduct} />
+        <Reveal key={product.id}>
+          <ProductCard product={product} onViewProduct={onViewProduct} />
+        </Reveal>
       ))}
     </div>
   )

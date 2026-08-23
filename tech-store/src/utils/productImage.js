@@ -1,3 +1,3 @@
 export function getProductImagePath(product) {
-  return `/products/${product.id}.jpg`
+  return `/products/${product.id}.png`
 }

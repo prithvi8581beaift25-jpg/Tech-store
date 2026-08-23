@@ -6,7 +6,7 @@ import Promo from '../components/Promo'
 function Home({ onNavigate, onViewProduct }) {
   return (
     <>
-      <Hero onNavigate={onNavigate} />
+      <Hero onNavigate={onNavigate} onViewProduct={onViewProduct} />
       <Categories />
       <FeaturedProducts onViewProduct={onViewProduct} />
       <Promo />

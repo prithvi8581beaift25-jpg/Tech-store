@@ -1,6 +1,7 @@
+import HeroSlideshow from './HeroSlideshow'
 import './Hero.css'
 
-function Hero({ onNavigate }) {
+function Hero({ onNavigate, onViewProduct }) {
   const scrollToCategories = () => {
     const section = document.getElementById('categories')
     if (section) {
@@ -33,10 +34,7 @@ function Hero({ onNavigate }) {
         </div>
 
         <div className="hero-visual">
-          <div className="hero-glow"></div>
-          <div className="hero-card glass">
-            <div className="hero-card-ring"></div>
-          </div>
+          <HeroSlideshow onViewProduct={onViewProduct} />
         </div>
       </div>
     </section>
