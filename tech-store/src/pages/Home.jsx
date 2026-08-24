@@ -9,7 +9,7 @@ function Home({ onNavigate, onViewProduct, onViewCategory }) {
       <Hero onNavigate={onNavigate} onViewProduct={onViewProduct} />
       <Categories onCategoryClick={onViewCategory} />
       <FeaturedProducts onViewProduct={onViewProduct} />
-      <Promo />
+      <Promo onViewCategory={onViewCategory} />
     </>
   )
 }

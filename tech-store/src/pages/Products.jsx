@@ -26,7 +26,6 @@ function Products({ searchTerm, onSearchChange, onViewProduct, initialCategory }
   const [selectedPriceLabel, setSelectedPriceLabel] = useState('All')
   const [selectedRating, setSelectedRating] = useState(0)
   const [sortOption, setSortOption] = useState('featured')
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -81,15 +80,7 @@ function Products({ searchTerm, onSearchChange, onViewProduct, initialCategory }
   return (
     <section className="section">
       <div className="container">
-        <div className="products-header">
-          <h1 className="section-title">All Products</h1>
-          <button
-            className="btn btn-secondary filter-toggle"
-            onClick={() => setIsFilterOpen(!isFilterOpen)}
-          >
-            Filters
-          </button>
-        </div>
+        <h1 className="section-title">All Products</h1>
 
         <div className="products-toolbar">
           <p className="products-count">
@@ -99,23 +90,21 @@ function Products({ searchTerm, onSearchChange, onViewProduct, initialCategory }
         </div>
 
         <div className="products-layout">
-          <div className={`filter-panel-wrapper ${isFilterOpen ? 'open' : ''}`}>
-            <FilterPanel
-              categories={allCategories}
-              selectedCategory={selectedCategory}
-              onCategoryChange={setSelectedCategory}
-              brands={allBrands}
-              selectedBrands={selectedBrands}
-              onBrandToggle={toggleBrand}
-              priceRanges={priceRanges}
-              selectedPriceLabel={selectedPriceLabel}
-              onPriceRangeChange={setSelectedPriceLabel}
-              ratingOptions={ratingOptions}
-              selectedRating={selectedRating}
-              onRatingChange={setSelectedRating}
-              onClearFilters={clearFilters}
-            />
-          </div>
+          <FilterPanel
+            categories={allCategories}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+            brands={allBrands}
+            selectedBrands={selectedBrands}
+            onBrandToggle={toggleBrand}
+            priceRanges={priceRanges}
+            selectedPriceLabel={selectedPriceLabel}
+            onPriceRangeChange={setSelectedPriceLabel}
+            ratingOptions={ratingOptions}
+            selectedRating={selectedRating}
+            onRatingChange={setSelectedRating}
+            onClearFilters={clearFilters}
+          />
 
           {isLoading ? (
             <div className="product-grid">

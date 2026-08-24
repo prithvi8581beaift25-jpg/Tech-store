@@ -1,7 +1,7 @@
 import Reveal from './Reveal'
 import './Promo.css'
 
-function Promo() {
+function Promo({ onViewCategory }) {
   return (
     <section className="section">
       <div className="container">
@@ -12,7 +12,9 @@ function Promo() {
               <h2>Up to 30% off on Nexora Gaming Gear</h2>
               <p>Level up your setup with premium peripherals, built for performance.</p>
             </div>
-            <button className="btn btn-primary">Explore Deals</button>
+            <button className="btn btn-primary" onClick={() => onViewCategory('Gaming')}>
+              Explore Deals
+            </button>
           </div>
         </Reveal>
       </div>

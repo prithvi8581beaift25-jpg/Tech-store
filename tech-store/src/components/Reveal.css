@@ -2,6 +2,11 @@
   opacity: 0;
   transform: translateY(28px);
   transition: opacity 0.6s ease, transform 0.6s ease;
+  height: 100%;
+}
+
+.reveal > * {
+  height: 100%;
 }
 
 .reveal-visible {
