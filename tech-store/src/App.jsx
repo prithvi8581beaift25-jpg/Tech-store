@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ScrollBackground from './components/ScrollBackground'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Toast from './components/Toast'
@@ -17,7 +18,7 @@ function App() {
   const [selectedProductId, setSelectedProductId] = useState(null)
   const [categoryFilter, setCategoryFilter] = useState(null)
 
-const navigateTo = (page) => {
+  const navigateTo = (page) => {
     setCategoryFilter(null)
     setCurrentPage(page)
     window.scrollTo(0, 0)
@@ -29,7 +30,7 @@ const navigateTo = (page) => {
     window.scrollTo(0, 0)
   }
 
-    const viewCategory = (categoryName) => {
+  const viewCategory = (categoryName) => {
     setCategoryFilter(categoryName)
     setCurrentPage('products')
     window.scrollTo(0, 0)
@@ -37,6 +38,7 @@ const navigateTo = (page) => {
 
   return (
     <>
+      <ScrollBackground />
       <a href="#main-content" className="skip-link">Skip to main content</a>
 
       <Navbar
@@ -73,7 +75,7 @@ const navigateTo = (page) => {
         {currentPage === 'checkout' && <Checkout onNavigate={navigateTo} />}
       </main>
 
-            <Footer onNavigate={navigateTo} onViewCategory={viewCategory} />
+      <Footer onNavigate={navigateTo} onViewCategory={viewCategory} />
       <Toast />
     </>
   )

@@ -90,3 +90,10 @@
 .filter-checkbox:hover {
   color: var(--color-text-primary);
 }
+
+@media (max-width: 768px) {
+  .filter-panel {
+    position: static;
+    top: auto;
+  }
+}
