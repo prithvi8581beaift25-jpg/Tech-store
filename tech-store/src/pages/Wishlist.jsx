@@ -1,4 +1,4 @@
-import { useWishlist } from '../context/WishlistContext'
+import { useWishlist } from '../hooks/useWishlist'
 import WishlistCard from '../components/WishlistCard'
 import './Wishlist.css'
 

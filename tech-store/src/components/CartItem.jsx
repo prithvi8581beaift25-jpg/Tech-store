@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useCart } from '../context/CartContext'
+import { useCart } from '../hooks/useCart'
 import { categoryGradients } from '../utils/categoryColors'
 import { getProductImagePath } from '../utils/productImage'
 import './CartItem.css'

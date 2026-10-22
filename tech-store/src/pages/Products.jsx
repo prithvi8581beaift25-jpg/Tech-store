@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import FilterPanel from '../components/FilterPanel'
 import SortDropdown from '../components/SortDropdown'
 import ProductGrid from '../components/ProductGrid'
@@ -20,8 +21,9 @@ const priceRanges = [
 
 const ratingOptions = [0, 4.5, 4, 3.5]
 
-function Products({ searchTerm, onSearchChange, onViewProduct, initialCategory }) {
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory || 'All')
+function Products({ searchTerm, onSearchChange, onViewProduct }) {
+  const [searchParams] = useSearchParams()
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'All')
   const [selectedBrands, setSelectedBrands] = useState([])
   const [selectedPriceLabel, setSelectedPriceLabel] = useState('All')
   const [selectedRating, setSelectedRating] = useState(0)

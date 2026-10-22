@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { useCart } from '../context/CartContext'
+import { useCart } from '../hooks/useCart'
 import { calculateOrderTotals } from '../utils/pricing'
+import { generateOrderId } from '../utils/orderId'
 import {
   isRequired,
   isValidEmail,
@@ -108,7 +109,7 @@ function Checkout({ onNavigate }) {
     setOrderDetails({
       items: cartItems,
       total,
-      orderId: `NEX${Date.now().toString().slice(-8)}`,
+      orderId: generateOrderId(),
     })
     setOrderPlaced(true)
     clearCart()

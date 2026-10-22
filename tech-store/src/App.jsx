@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Routes, Route, useNavigate, useLocation, useParams } from 'react-router-dom'
 import ScrollBackground from './components/ScrollBackground'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -12,27 +13,37 @@ import Wishlist from './pages/Wishlist'
 import ProductDetails from './pages/ProductDetails'
 import Checkout from './pages/Checkout'
 
+function ProductDetailsRoute({ onNavigate, onViewProduct }) {
+  const { id } = useParams()
+  return (
+    <ProductDetails
+      key={id}
+      productId={Number(id)}
+      onNavigate={onNavigate}
+      onViewProduct={onViewProduct}
+    />
+  )
+}
+
 function App() {
-  const [currentPage, setCurrentPage] = useState('home')
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedProductId, setSelectedProductId] = useState(null)
-  const [categoryFilter, setCategoryFilter] = useState(null)
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const currentPage = location.pathname.split('/')[1] || 'home'
 
   const navigateTo = (page) => {
-    setCategoryFilter(null)
-    setCurrentPage(page)
+    navigate(page === 'home' ? '/' : `/${page}`)
     window.scrollTo(0, 0)
   }
 
   const viewProduct = (id) => {
-    setSelectedProductId(id)
-    setCurrentPage('product-details')
+    navigate(`/products/${id}`)
     window.scrollTo(0, 0)
   }
 
   const viewCategory = (categoryName) => {
-    setCategoryFilter(categoryName)
-    setCurrentPage('products')
+    navigate(`/products?category=${encodeURIComponent(categoryName)}`)
     window.scrollTo(0, 0)
   }
 
@@ -48,31 +59,37 @@ function App() {
         onSearchChange={setSearchTerm}
       />
 
-      <main id="main-content" key={currentPage} className="page-fade">
-        {currentPage === 'home' && (
-          <Home onNavigate={navigateTo} onViewProduct={viewProduct} onViewCategory={viewCategory} />
-        )}
-        {currentPage === 'products' && (
-          <Products
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            onViewProduct={viewProduct}
-            initialCategory={categoryFilter}
+      <main id="main-content" key={location.pathname} className="page-fade">
+        <Routes>
+          <Route
+            path="/"
+            element={<Home onNavigate={navigateTo} onViewProduct={viewProduct} onViewCategory={viewCategory} />}
           />
-        )}
-        {currentPage === 'about' && <About />}
-        {currentPage === 'contact' && <Contact />}
-        {currentPage === 'cart' && <Cart onNavigate={navigateTo} />}
-        {currentPage === 'wishlist' && <Wishlist onNavigate={navigateTo} />}
-        {currentPage === 'product-details' && (
-          <ProductDetails
-            key={selectedProductId}
-            productId={selectedProductId}
-            onNavigate={navigateTo}
-            onViewProduct={viewProduct}
+          <Route
+            path="/products"
+            element={
+              <Products
+                key={location.search}
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                onViewProduct={viewProduct}
+              />
+            }
           />
-        )}
-        {currentPage === 'checkout' && <Checkout onNavigate={navigateTo} />}
+          <Route
+            path="/products/:id"
+            element={<ProductDetailsRoute onNavigate={navigateTo} onViewProduct={viewProduct} />}
+          />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/cart" element={<Cart onNavigate={navigateTo} />} />
+          <Route path="/wishlist" element={<Wishlist onNavigate={navigateTo} />} />
+          <Route path="/checkout" element={<Checkout onNavigate={navigateTo} />} />
+          <Route
+            path="*"
+            element={<Home onNavigate={navigateTo} onViewProduct={viewProduct} onViewCategory={viewCategory} />}
+          />
+        </Routes>
       </main>
 
       <Footer onNavigate={navigateTo} onViewCategory={viewCategory} />

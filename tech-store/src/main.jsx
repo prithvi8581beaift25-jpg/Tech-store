@@ -1,17 +1,21 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Provider } from 'react-redux'
+import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
-import { CartProvider } from './context/CartContext'
-import { WishlistProvider } from './context/WishlistContext'
+import { store } from './store/store'
+import { ToastProvider } from './context/ToastContext'
 import './styles/variables.css'
 import './styles/global.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <CartProvider>
-      <WishlistProvider>
-        <App />
-      </WishlistProvider>
-    </CartProvider>
+    <Provider store={store}>
+      <ToastProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ToastProvider>
+    </Provider>
   </StrictMode>,
 )

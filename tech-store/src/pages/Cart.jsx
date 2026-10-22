@@ -1,4 +1,4 @@
-import { useCart } from '../context/CartContext'
+import { useCart } from '../hooks/useCart'
 import CartItem from '../components/CartItem'
 import { calculateOrderTotals, DISCOUNT_THRESHOLD } from '../utils/pricing'
 import './Cart.css'

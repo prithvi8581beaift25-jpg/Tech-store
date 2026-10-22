@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
-import { useCart } from '../context/CartContext'
+import { useToast } from '../hooks/useToast'
 import './Toast.css'
 
 function Toast() {
-  const { toastMessage, clearToast } = useCart()
+  const { toastMessage, clearToast } = useToast()
 
   useEffect(() => {
     if (toastMessage) {

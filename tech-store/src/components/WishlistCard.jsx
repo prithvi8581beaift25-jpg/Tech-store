@@ -2,8 +2,8 @@ import { useState } from 'react'
 import Rating from './Rating'
 import { categoryGradients } from '../utils/categoryColors'
 import { getProductImagePath } from '../utils/productImage'
-import { useCart } from '../context/CartContext'
-import { useWishlist } from '../context/WishlistContext'
+import { useCart } from '../hooks/useCart'
+import { useWishlist } from '../hooks/useWishlist'
 import './WishlistCard.css'
 
 function WishlistCard({ product }) {

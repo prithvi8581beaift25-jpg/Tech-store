@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import './Navbar.css'
-import { useCart } from '../context/CartContext'
-import { useWishlist } from '../context/WishlistContext'
+import { useCart } from '../hooks/useCart'
+import { useWishlist } from '../hooks/useWishlist'
 
 function Navbar({ currentPage, onNavigate, searchTerm, onSearchChange }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
