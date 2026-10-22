@@ -1,17 +1,15 @@
 import { createContext, useContext, useState, useEffect } from 'react'
+import { loadList, saveList } from '../utils/storage'
 
 const CartContext = createContext()
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState(() => {
-    const saved = localStorage.getItem('nexora-cart')
-    return saved ? JSON.parse(saved) : []
-  })
+  const [cartItems, setCartItems] = useState(() => loadList('nexora-cart'))
 
   const [toastMessage, setToastMessage] = useState('')
 
   useEffect(() => {
-    localStorage.setItem('nexora-cart', JSON.stringify(cartItems))
+    saveList('nexora-cart', cartItems)
   }, [cartItems])
 
   const showToast = (message) => {

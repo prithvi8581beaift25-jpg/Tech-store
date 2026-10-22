@@ -1,15 +1,13 @@
 import { createContext, useContext, useState, useEffect } from 'react'
+import { loadList, saveList } from '../utils/storage'
 
 const WishlistContext = createContext()
 
 export function WishlistProvider({ children }) {
-  const [wishlistItems, setWishlistItems] = useState(() => {
-    const saved = localStorage.getItem('nexora-wishlist')
-    return saved ? JSON.parse(saved) : []
-  })
+  const [wishlistItems, setWishlistItems] = useState(() => loadList('nexora-wishlist'))
 
   useEffect(() => {
-    localStorage.setItem('nexora-wishlist', JSON.stringify(wishlistItems))
+    saveList('nexora-wishlist', wishlistItems)
   }, [wishlistItems])
 
   const isInWishlist = (productId) => {
