@@ -1,7 +1,23 @@
 import { useState } from 'react'
 import Reveal from '../components/Reveal'
-import { isRequired, isValidEmail, minLength } from '../utils/validation'
+import FormField from '../components/FormField'
+import { isRequired, isValidEmail, isValidName, minLength } from '../utils/validation'
 import './Contact.css'
+
+const MESSAGE_MAX = 1000
+
+// Each rule returns an error message, or '' when the value is valid
+const rules = {
+  name: (v) =>
+    !isRequired(v) ? 'Name is required'
+      : !isValidName(v) ? 'Use letters only (at least 2)' : '',
+  email: (v) =>
+    !isRequired(v) ? 'Email is required'
+      : !isValidEmail(v) ? 'Enter a valid email address' : '',
+  message: (v) =>
+    !isRequired(v) ? 'Message is required'
+      : !minLength(v, 10) ? 'Message must be at least 10 characters' : '',
+}
 
 function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
@@ -19,13 +35,31 @@ function Contact() {
     }
   }
 
+  // Check a field when the user leaves it; "required" errors wait for submit
+  const handleBlur = (field, value) => {
+    if (!isRequired(value)) return
+    const error = rules[field](value)
+    setErrors((prev) => {
+      const updated = { ...prev }
+      if (error) updated[field] = error
+      else delete updated[field]
+      return updated
+    })
+  }
+
+  const fieldProps = (field) => ({
+    value: formData[field],
+    error: errors[field],
+    onChange: (e) => handleChange(field, e.target.value),
+    onBlur: (e) => handleBlur(field, e.target.value),
+  })
+
   const validate = () => {
     const newErrors = {}
-    if (!isRequired(formData.name)) newErrors.name = 'Name is required'
-    if (!isRequired(formData.email)) newErrors.email = 'Email is required'
-    else if (!isValidEmail(formData.email)) newErrors.email = 'Enter a valid email address'
-    if (!isRequired(formData.message)) newErrors.message = 'Message is required'
-    else if (!minLength(formData.message, 10)) newErrors.message = 'Message must be at least 10 characters'
+    for (const [field, rule] of Object.entries(rules)) {
+      const error = rule(formData[field])
+      if (error) newErrors[field] = error
+    }
     return newErrors
   }
 
@@ -74,36 +108,10 @@ function Contact() {
                 </p>
               ) : (
                 <>
-                  <div className={`form-field ${errors.name ? 'has-error' : ''}`}>
-                    <label htmlFor="name">Name</label>
-                    <input
-                      id="name"
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => handleChange('name', e.target.value)}
-                    />
-                    {errors.name && <span className="field-error">{errors.name}</span>}
-                  </div>
-                  <div className={`form-field ${errors.email ? 'has-error' : ''}`}>
-                    <label htmlFor="email">Email</label>
-                    <input
-                      id="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => handleChange('email', e.target.value)}
-                    />
-                    {errors.email && <span className="field-error">{errors.email}</span>}
-                  </div>
-                  <div className={`form-field ${errors.message ? 'has-error' : ''}`}>
-                    <label htmlFor="message">Message</label>
-                    <textarea
-                      id="message"
-                      rows="4"
-                      value={formData.message}
-                      onChange={(e) => handleChange('message', e.target.value)}
-                    ></textarea>
-                    {errors.message && <span className="field-error">{errors.message}</span>}
-                  </div>
+                  <FormField id="name" label="Name" type="text" autoComplete="name" maxLength={60} {...fieldProps('name')} />
+                  <FormField id="email" label="Email" type="email" autoComplete="email" maxLength={100} {...fieldProps('email')} />
+                  <FormField id="message" label="Message" multiline rows="4" maxLength={MESSAGE_MAX} {...fieldProps('message')} />
+                  <p className="contact-char-count">{formData.message.length}/{MESSAGE_MAX}</p>
                   <button type="submit" className="btn btn-primary">Send Message</button>
                 </>
               )}

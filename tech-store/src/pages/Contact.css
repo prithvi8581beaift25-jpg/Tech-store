@@ -49,3 +49,9 @@
     grid-template-columns: 1fr;
   }
 }
+.contact-char-count {
+  font-size: var(--fs-xs);
+  opacity: 0.6;
+  text-align: right;
+  margin-top: -0.6rem;
+}

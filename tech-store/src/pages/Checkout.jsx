@@ -2,15 +2,22 @@ import { useState } from 'react'
 import { useCart } from '../hooks/useCart'
 import { calculateOrderTotals } from '../utils/pricing'
 import { generateOrderId } from '../utils/orderId'
+import FormField from '../components/FormField'
 import {
   isRequired,
   isValidEmail,
   isValidPhone,
   isValidPincode,
+  isValidName,
+  minLength,
   isValidCardNumber,
-  isValidExpiry,
+  isValidExpiryFormat,
+  isExpiryInFuture,
   isValidCvv,
   isValidUpi,
+  digitsOnly,
+  formatCardNumber,
+  formatExpiry,
 } from '../utils/validation'
 import './Checkout.css'
 
@@ -19,6 +26,61 @@ const paymentMethods = [
   { id: 'upi', label: 'UPI' },
   { id: 'cod', label: 'Cash on Delivery' },
 ]
+
+// Each rule returns an error message, or '' when the value is valid
+const shippingRules = {
+  fullName: (v) =>
+    !isRequired(v) ? 'Full name is required'
+      : !isValidName(v) ? 'Use letters only (at least 2)' : '',
+  email: (v) =>
+    !isRequired(v) ? 'Email is required'
+      : !isValidEmail(v) ? 'Enter a valid email address' : '',
+  phone: (v) =>
+    !isRequired(v) ? 'Phone number is required'
+      : !isValidPhone(v) ? 'Enter a valid 10-digit mobile number' : '',
+  address: (v) =>
+    !isRequired(v) ? 'Address is required'
+      : !minLength(v, 5) ? 'Enter your full address' : '',
+  city: (v) =>
+    !isRequired(v) ? 'City is required'
+      : !isValidName(v) ? 'Enter a valid city' : '',
+  state: (v) =>
+    !isRequired(v) ? 'State is required'
+      : !isValidName(v) ? 'Enter a valid state' : '',
+  pincode: (v) =>
+    !isRequired(v) ? 'Pincode is required'
+      : !isValidPincode(v) ? 'Enter a valid 6-digit pincode' : '',
+}
+
+const paymentRules = {
+  card: {
+    cardNumber: (v) =>
+      !isRequired(v) ? 'Card number is required'
+        : !isValidCardNumber(v) ? 'Enter a valid 16-digit card number' : '',
+    cardExpiry: (v) =>
+      !isRequired(v) ? 'Expiry date is required'
+        : !isValidExpiryFormat(v) ? 'Use MM/YY format'
+          : !isExpiryInFuture(v) ? 'This card has expired' : '',
+    cardCvv: (v) =>
+      !isRequired(v) ? 'CVV is required'
+        : !isValidCvv(v) ? 'Enter a valid CVV' : '',
+  },
+  upi: {
+    upiId: (v) =>
+      !isRequired(v) ? 'UPI ID is required'
+        : !isValidUpi(v) ? 'Enter a valid UPI ID (e.g. name@bank)' : '',
+  },
+  cod: {},
+}
+
+function runRules(rules, values) {
+  const result = {}
+  for (const [field, rule] of Object.entries(rules)) {
+    const error = rule(values[field])
+    if (error) result[field] = error
+  }
+  return result
+}
 
 function Checkout({ onNavigate }) {
   const { cartItems, subtotal, clearCart } = useCart()
@@ -67,34 +129,37 @@ function Checkout({ onNavigate }) {
     }
   }
 
-  const validate = () => {
-    const newErrors = {}
+  const validate = () => ({
+    ...runRules(shippingRules, formData),
+    ...runRules(paymentRules[paymentMethod], paymentData),
+  })
 
-    if (!isRequired(formData.fullName)) newErrors.fullName = 'Full name is required'
-    if (!isRequired(formData.email)) newErrors.email = 'Email is required'
-    else if (!isValidEmail(formData.email)) newErrors.email = 'Enter a valid email address'
-    if (!isRequired(formData.phone)) newErrors.phone = 'Phone number is required'
-    else if (!isValidPhone(formData.phone)) newErrors.phone = 'Enter a valid 10-digit phone number'
-    if (!isRequired(formData.address)) newErrors.address = 'Address is required'
-    if (!isRequired(formData.city)) newErrors.city = 'City is required'
-    if (!isRequired(formData.state)) newErrors.state = 'State is required'
-    if (!isRequired(formData.pincode)) newErrors.pincode = 'Pincode is required'
-    else if (!isValidPincode(formData.pincode)) newErrors.pincode = 'Enter a valid 6-digit pincode'
-
-    if (paymentMethod === 'card') {
-      if (!isRequired(paymentData.cardNumber)) newErrors.cardNumber = 'Card number is required'
-      else if (!isValidCardNumber(paymentData.cardNumber)) newErrors.cardNumber = 'Enter a valid 16-digit card number'
-      if (!isRequired(paymentData.cardExpiry)) newErrors.cardExpiry = 'Expiry date is required'
-      else if (!isValidExpiry(paymentData.cardExpiry)) newErrors.cardExpiry = 'Use MM/YY format'
-      if (!isRequired(paymentData.cardCvv)) newErrors.cardCvv = 'CVV is required'
-      else if (!isValidCvv(paymentData.cardCvv)) newErrors.cardCvv = 'Enter a valid CVV'
-    } else if (paymentMethod === 'upi') {
-      if (!isRequired(paymentData.upiId)) newErrors.upiId = 'UPI ID is required'
-      else if (!isValidUpi(paymentData.upiId)) newErrors.upiId = 'Enter a valid UPI ID (e.g. name@bank)'
-    }
-
-    return newErrors
+  // Check a field when the user leaves it, but don't nag about empty fields
+  // they are just tabbing past: "required" errors wait for submit.
+  const handleBlur = (field, value, rule) => {
+    if (!isRequired(value)) return
+    const error = rule(value)
+    setErrors((prev) => {
+      const updated = { ...prev }
+      if (error) updated[field] = error
+      else delete updated[field]
+      return updated
+    })
   }
+
+  const shippingProps = (field, format = (v) => v) => ({
+    value: formData[field],
+    error: errors[field],
+    onChange: (e) => handleChange(field, format(e.target.value)),
+    onBlur: (e) => handleBlur(field, e.target.value, shippingRules[field]),
+  })
+
+  const paymentProps = (field, format = (v) => v) => ({
+    value: paymentData[field],
+    error: errors[field],
+    onChange: (e) => handlePaymentChange(field, format(e.target.value)),
+    onBlur: (e) => handleBlur(field, e.target.value, paymentRules[paymentMethod][field]),
+  })
 
   const handlePlaceOrder = (e) => {
     e.preventDefault()
@@ -175,82 +240,34 @@ function Checkout({ onNavigate }) {
             <div className="checkout-block glass">
               <h3>Shipping Information</h3>
 
-              <div className={`form-field ${errors.fullName ? 'has-error' : ''}`}>
-                <label htmlFor="fullName">Full Name</label>
-                <input
-                  id="fullName"
-                  type="text"
-                  value={formData.fullName}
-                  onChange={(e) => handleChange('fullName', e.target.value)}
-                />
-                {errors.fullName && <span className="field-error">{errors.fullName}</span>}
-              </div>
+              <FormField id="fullName" label="Full Name" type="text" autoComplete="name" maxLength={60} {...shippingProps('fullName')} />
 
               <div className="form-row">
-                <div className={`form-field ${errors.email ? 'has-error' : ''}`}>
-                  <label htmlFor="email">Email</label>
-                  <input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => handleChange('email', e.target.value)}
-                  />
-                  {errors.email && <span className="field-error">{errors.email}</span>}
-                </div>
-                <div className={`form-field ${errors.phone ? 'has-error' : ''}`}>
-                  <label htmlFor="phone">Phone</label>
-                  <input
-                    id="phone"
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => handleChange('phone', e.target.value)}
-                  />
-                  {errors.phone && <span className="field-error">{errors.phone}</span>}
-                </div>
+                <FormField id="email" label="Email" type="email" autoComplete="email" maxLength={100} {...shippingProps('email')} />
+                <FormField
+                  id="phone"
+                  label="Phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  placeholder="10-digit mobile"
+                  {...shippingProps('phone', (v) => digitsOnly(v, 10))}
+                />
               </div>
 
-              <div className={`form-field ${errors.address ? 'has-error' : ''}`}>
-                <label htmlFor="address">Address</label>
-                <input
-                  id="address"
-                  type="text"
-                  value={formData.address}
-                  onChange={(e) => handleChange('address', e.target.value)}
-                />
-                {errors.address && <span className="field-error">{errors.address}</span>}
-              </div>
+              <FormField id="address" label="Address" type="text" autoComplete="street-address" maxLength={200} {...shippingProps('address')} />
 
               <div className="form-row form-row-3">
-                <div className={`form-field ${errors.city ? 'has-error' : ''}`}>
-                  <label htmlFor="city">City</label>
-                  <input
-                    id="city"
-                    type="text"
-                    value={formData.city}
-                    onChange={(e) => handleChange('city', e.target.value)}
-                  />
-                  {errors.city && <span className="field-error">{errors.city}</span>}
-                </div>
-                <div className={`form-field ${errors.state ? 'has-error' : ''}`}>
-                  <label htmlFor="state">State</label>
-                  <input
-                    id="state"
-                    type="text"
-                    value={formData.state}
-                    onChange={(e) => handleChange('state', e.target.value)}
-                  />
-                  {errors.state && <span className="field-error">{errors.state}</span>}
-                </div>
-                <div className={`form-field ${errors.pincode ? 'has-error' : ''}`}>
-                  <label htmlFor="pincode">Pincode</label>
-                  <input
-                    id="pincode"
-                    type="text"
-                    value={formData.pincode}
-                    onChange={(e) => handleChange('pincode', e.target.value)}
-                  />
-                  {errors.pincode && <span className="field-error">{errors.pincode}</span>}
-                </div>
+                <FormField id="city" label="City" type="text" autoComplete="address-level2" maxLength={50} {...shippingProps('city')} />
+                <FormField id="state" label="State" type="text" autoComplete="address-level1" maxLength={50} {...shippingProps('state')} />
+                <FormField
+                  id="pincode"
+                  label="Pincode"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  {...shippingProps('pincode', (v) => digitsOnly(v, 6))}
+                />
               </div>
             </div>
 
@@ -280,54 +297,46 @@ function Checkout({ onNavigate }) {
 
               {paymentMethod === 'card' && (
                 <div className="form-row card-extra-fields">
-                  <div className={`form-field ${errors.cardNumber ? 'has-error' : ''}`}>
-                    <label htmlFor="cardNumber">Card Number</label>
-                    <input
-                      id="cardNumber"
-                      type="text"
-                      placeholder="1234 5678 9012 3456"
-                      value={paymentData.cardNumber}
-                      onChange={(e) => handlePaymentChange('cardNumber', e.target.value)}
-                    />
-                    {errors.cardNumber && <span className="field-error">{errors.cardNumber}</span>}
-                  </div>
-                  <div className={`form-field ${errors.cardExpiry ? 'has-error' : ''}`}>
-                    <label htmlFor="cardExpiry">Expiry</label>
-                    <input
-                      id="cardExpiry"
-                      type="text"
-                      placeholder="MM/YY"
-                      value={paymentData.cardExpiry}
-                      onChange={(e) => handlePaymentChange('cardExpiry', e.target.value)}
-                    />
-                    {errors.cardExpiry && <span className="field-error">{errors.cardExpiry}</span>}
-                  </div>
-                  <div className={`form-field ${errors.cardCvv ? 'has-error' : ''}`}>
-                    <label htmlFor="cardCvv">CVV</label>
-                    <input
-                      id="cardCvv"
-                      type="text"
-                      placeholder="123"
-                      value={paymentData.cardCvv}
-                      onChange={(e) => handlePaymentChange('cardCvv', e.target.value)}
-                    />
-                    {errors.cardCvv && <span className="field-error">{errors.cardCvv}</span>}
-                  </div>
+                  <FormField
+                    id="cardNumber"
+                    label="Card Number"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="cc-number"
+                    placeholder="1234 5678 9012 3456"
+                    {...paymentProps('cardNumber', formatCardNumber)}
+                  />
+                  <FormField
+                    id="cardExpiry"
+                    label="Expiry"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="cc-exp"
+                    placeholder="MM/YY"
+                    {...paymentProps('cardExpiry', formatExpiry)}
+                  />
+                  <FormField
+                    id="cardCvv"
+                    label="CVV"
+                    type="password"
+                    inputMode="numeric"
+                    autoComplete="cc-csc"
+                    placeholder="123"
+                    {...paymentProps('cardCvv', (v) => digitsOnly(v, 4))}
+                  />
                 </div>
               )}
 
               {paymentMethod === 'upi' && (
-                <div className={`form-field card-extra-fields ${errors.upiId ? 'has-error' : ''}`}>
-                  <label htmlFor="upiId">UPI ID</label>
-                  <input
-                    id="upiId"
-                    type="text"
-                    placeholder="yourname@upi"
-                    value={paymentData.upiId}
-                    onChange={(e) => handlePaymentChange('upiId', e.target.value)}
-                  />
-                  {errors.upiId && <span className="field-error">{errors.upiId}</span>}
-                </div>
+                <FormField
+                  id="upiId"
+                  label="UPI ID"
+                  className="card-extra-fields"
+                  type="text"
+                  placeholder="yourname@upi"
+                  maxLength={60}
+                  {...paymentProps('upiId', (v) => v.trim())}
+                />
               )}
 
               {paymentMethod === 'cod' && (
