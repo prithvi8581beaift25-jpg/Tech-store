@@ -1,17 +1,18 @@
-import { useState } from 'react'
+import { useState, useCallback, lazy } from 'react'
 import { Routes, Route, useNavigate, useLocation, useParams } from 'react-router-dom'
-import ScrollBackground from './components/ScrollBackground'
-import Navbar from './components/Navbar'
-import Footer from './components/Footer'
-import Toast from './components/Toast'
+import Layout from './components/Layout'
 import Home from './pages/Home'
-import Products from './pages/Products'
-import About from './pages/About'
-import Contact from './pages/Contact'
-import Cart from './pages/Cart'
-import Wishlist from './pages/Wishlist'
-import ProductDetails from './pages/ProductDetails'
-import Checkout from './pages/Checkout'
+
+// Code splitting: each of these pages is built into its own file and only
+// downloaded the first time the user visits it. Home stays in the main bundle
+// because it is the first page most visitors see.
+const Products = lazy(() => import('./pages/Products'))
+const ProductDetails = lazy(() => import('./pages/ProductDetails'))
+const About = lazy(() => import('./pages/About'))
+const Contact = lazy(() => import('./pages/Contact'))
+const Cart = lazy(() => import('./pages/Cart'))
+const Wishlist = lazy(() => import('./pages/Wishlist'))
+const Checkout = lazy(() => import('./pages/Checkout'))
 
 function ProductDetailsRoute({ onNavigate, onViewProduct }) {
   const { id } = useParams()
@@ -32,41 +33,44 @@ function App() {
 
   const currentPage = location.pathname.split('/')[1] || 'home'
 
-  const navigateTo = (page) => {
+  // useCallback keeps these functions the same between renders, so memoized
+  // children such as ProductCard don't re-render just because App did.
+  const navigateTo = useCallback((page) => {
     navigate(page === 'home' ? '/' : `/${page}`)
     window.scrollTo(0, 0)
-  }
+  }, [navigate])
 
-  const viewProduct = (id) => {
+  const viewProduct = useCallback((id) => {
     navigate(`/products/${id}`)
     window.scrollTo(0, 0)
-  }
+  }, [navigate])
 
-  const viewCategory = (categoryName) => {
+  const viewCategory = useCallback((categoryName) => {
     navigate(`/products?category=${encodeURIComponent(categoryName)}`)
     window.scrollTo(0, 0)
-  }
+  }, [navigate])
+
+  const home = <Home onNavigate={navigateTo} onViewProduct={viewProduct} onViewCategory={viewCategory} />
 
   return (
-    <>
-      <ScrollBackground />
-      <a href="#main-content" className="skip-link">Skip to main content</a>
-
-      <Navbar
-        currentPage={currentPage}
-        onNavigate={navigateTo}
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-      />
-
-      <main id="main-content" key={location.pathname} className="page-fade">
-        <Routes>
-          <Route
-            path="/"
-            element={<Home onNavigate={navigateTo} onViewProduct={viewProduct} onViewCategory={viewCategory} />}
+    <Routes>
+      {/* Every page is a child of Layout and renders in its <Outlet /> */}
+      <Route
+        element={
+          <Layout
+            currentPage={currentPage}
+            onNavigate={navigateTo}
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            onViewCategory={viewCategory}
           />
+        }
+      >
+        <Route index element={home} />
+
+        <Route path="products">
           <Route
-            path="/products"
+            index
             element={
               <Products
                 key={location.search}
@@ -77,24 +81,19 @@ function App() {
             }
           />
           <Route
-            path="/products/:id"
+            path=":id"
             element={<ProductDetailsRoute onNavigate={navigateTo} onViewProduct={viewProduct} />}
           />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/cart" element={<Cart onNavigate={navigateTo} />} />
-          <Route path="/wishlist" element={<Wishlist onNavigate={navigateTo} />} />
-          <Route path="/checkout" element={<Checkout onNavigate={navigateTo} />} />
-          <Route
-            path="*"
-            element={<Home onNavigate={navigateTo} onViewProduct={viewProduct} onViewCategory={viewCategory} />}
-          />
-        </Routes>
-      </main>
+        </Route>
 
-      <Footer onNavigate={navigateTo} onViewCategory={viewCategory} />
-      <Toast />
-    </>
+        <Route path="about" element={<About />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="cart" element={<Cart onNavigate={navigateTo} />} />
+        <Route path="wishlist" element={<Wishlist onNavigate={navigateTo} />} />
+        <Route path="checkout" element={<Checkout onNavigate={navigateTo} />} />
+        <Route path="*" element={home} />
+      </Route>
+    </Routes>
   )
 }
 

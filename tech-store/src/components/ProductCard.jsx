@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, memo } from 'react'
 import Rating from './Rating'
 import { categoryGradients } from '../utils/categoryColors'
 import { getProductImagePath } from '../utils/productImage'
@@ -100,4 +100,6 @@ function ProductCard({ product, onViewProduct }) {
   )
 }
 
-export default ProductCard
+// memo: skip re-rendering a card when its props haven't changed, e.g. when
+// the user types in the search box and only some cards' order changes.
+export default memo(ProductCard)
