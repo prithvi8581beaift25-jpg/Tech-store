@@ -7,6 +7,9 @@ import { useCart } from '../hooks/useCart'
 import { useWishlist } from '../hooks/useWishlist'
 import { useProducts } from '../hooks/useProducts'
 import LoadError from '../components/LoadError'
+// Shares the cart's summary and empty-state styles; imported here because
+// pages are lazy-loaded and Cart.css would otherwise only load on /cart.
+import './Cart.css'
 import './ProductDetails.css'
 
 function formatSpecLabel(key) {

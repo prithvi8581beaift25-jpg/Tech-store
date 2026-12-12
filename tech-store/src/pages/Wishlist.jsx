@@ -1,5 +1,8 @@
 import { useWishlist } from '../hooks/useWishlist'
 import WishlistCard from '../components/WishlistCard'
+// Shares the cart's summary and empty-state styles; imported here because
+// pages are lazy-loaded and Cart.css would otherwise only load on /cart.
+import './Cart.css'
 import './Wishlist.css'
 
 function Wishlist({ onNavigate }) {

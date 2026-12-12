@@ -15,6 +15,9 @@ import {
   isValidCvv,
   isValidUpi,
 } from '../utils/validation'
+// Shares the cart's summary and empty-state styles; imported here because
+// pages are lazy-loaded and Cart.css would otherwise only load on /cart.
+import './Cart.css'
 import './Checkout.css'
 
 const paymentMethods = [
