@@ -11,13 +11,9 @@ import {
   isValidName,
   minLength,
   isValidCardNumber,
-  isValidExpiryFormat,
-  isExpiryInFuture,
+  isValidExpiry,
   isValidCvv,
   isValidUpi,
-  digitsOnly,
-  formatCardNumber,
-  formatExpiry,
 } from '../utils/validation'
 import './Checkout.css'
 
@@ -59,8 +55,7 @@ const paymentRules = {
         : !isValidCardNumber(v) ? 'Enter a valid 16-digit card number' : '',
     cardExpiry: (v) =>
       !isRequired(v) ? 'Expiry date is required'
-        : !isValidExpiryFormat(v) ? 'Use MM/YY format'
-          : !isExpiryInFuture(v) ? 'This card has expired' : '',
+        : !isValidExpiry(v) ? 'Use MM/YY format' : '',
     cardCvv: (v) =>
       !isRequired(v) ? 'CVV is required'
         : !isValidCvv(v) ? 'Enter a valid CVV' : '',
@@ -147,17 +142,17 @@ function Checkout({ onNavigate }) {
     })
   }
 
-  const shippingProps = (field, format = (v) => v) => ({
+  const shippingProps = (field) => ({
     value: formData[field],
     error: errors[field],
-    onChange: (e) => handleChange(field, format(e.target.value)),
+    onChange: (e) => handleChange(field, e.target.value),
     onBlur: (e) => handleBlur(field, e.target.value, shippingRules[field]),
   })
 
-  const paymentProps = (field, format = (v) => v) => ({
+  const paymentProps = (field) => ({
     value: paymentData[field],
     error: errors[field],
-    onChange: (e) => handlePaymentChange(field, format(e.target.value)),
+    onChange: (e) => handlePaymentChange(field, e.target.value),
     onBlur: (e) => handleBlur(field, e.target.value, paymentRules[paymentMethod][field]),
   })
 
@@ -251,7 +246,8 @@ function Checkout({ onNavigate }) {
                   inputMode="numeric"
                   autoComplete="tel-national"
                   placeholder="10-digit mobile"
-                  {...shippingProps('phone', (v) => digitsOnly(v, 10))}
+                  maxLength={10}
+                  {...shippingProps('phone')}
                 />
               </div>
 
@@ -266,7 +262,8 @@ function Checkout({ onNavigate }) {
                   type="text"
                   inputMode="numeric"
                   autoComplete="postal-code"
-                  {...shippingProps('pincode', (v) => digitsOnly(v, 6))}
+                  maxLength={6}
+                  {...shippingProps('pincode')}
                 />
               </div>
             </div>
@@ -304,7 +301,8 @@ function Checkout({ onNavigate }) {
                     inputMode="numeric"
                     autoComplete="cc-number"
                     placeholder="1234 5678 9012 3456"
-                    {...paymentProps('cardNumber', formatCardNumber)}
+                    maxLength={19}
+                    {...paymentProps('cardNumber')}
                   />
                   <FormField
                     id="cardExpiry"
@@ -313,7 +311,8 @@ function Checkout({ onNavigate }) {
                     inputMode="numeric"
                     autoComplete="cc-exp"
                     placeholder="MM/YY"
-                    {...paymentProps('cardExpiry', formatExpiry)}
+                    maxLength={5}
+                    {...paymentProps('cardExpiry')}
                   />
                   <FormField
                     id="cardCvv"
@@ -322,7 +321,8 @@ function Checkout({ onNavigate }) {
                     inputMode="numeric"
                     autoComplete="cc-csc"
                     placeholder="123"
-                    {...paymentProps('cardCvv', (v) => digitsOnly(v, 4))}
+                    maxLength={4}
+                    {...paymentProps('cardCvv')}
                   />
                 </div>
               )}
@@ -335,7 +335,7 @@ function Checkout({ onNavigate }) {
                   type="text"
                   placeholder="yourname@upi"
                   maxLength={60}
-                  {...paymentProps('upiId', (v) => v.trim())}
+                  {...paymentProps('upiId')}
                 />
               )}
 
