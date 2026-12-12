@@ -1,14 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import FilterPanel from '../components/FilterPanel'
 import SortDropdown from '../components/SortDropdown'
 import ProductGrid from '../components/ProductGrid'
 import ProductCardSkeleton from '../components/ProductCardSkeleton'
-import { products } from '../data/products'
+import LoadError from '../components/LoadError'
+import { useProducts } from '../hooks/useProducts'
 import './Products.css'
-
-const allCategories = ['All', ...new Set(products.map((p) => p.category))]
-const allBrands = [...new Set(products.map((p) => p.brand))].sort()
 
 const priceRanges = [
   { label: 'All', min: 0, max: Infinity },
@@ -28,21 +26,26 @@ function Products({ searchTerm, onSearchChange, onViewProduct }) {
   const [selectedPriceLabel, setSelectedPriceLabel] = useState('All')
   const [selectedRating, setSelectedRating] = useState(0)
   const [sortOption, setSortOption] = useState('featured')
-  const [isLoading, setIsLoading] = useState(true)
+  const { products, isLoading, error, retry } = useProducts()
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 500)
-    return () => clearTimeout(timer)
-  }, [])
+  // Filter options come from the fetched data, so recompute only when it changes
+  const allCategories = useMemo(
+    () => ['All', ...new Set(products.map((p) => p.category))],
+    [products]
+  )
+  const allBrands = useMemo(
+    () => [...new Set(products.map((p) => p.brand))].sort(),
+    [products]
+  )
 
   const query = searchTerm.trim().toLowerCase()
   const activePriceRange = priceRanges.find((r) => r.label === selectedPriceLabel)
 
-  const toggleBrand = (brand) => {
+  const toggleBrand = useCallback((brand) => {
     setSelectedBrands((prev) =>
       prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
     )
-  }
+  }, [])
 
   const clearFilters = () => {
     setSelectedCategory('All')
@@ -56,28 +59,32 @@ function Products({ searchTerm, onSearchChange, onViewProduct }) {
     onSearchChange('')
   }
 
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch =
-      product.name.toLowerCase().includes(query) ||
-      product.brand.toLowerCase().includes(query)
-    const matchesCategory =
-      selectedCategory === 'All' || product.category === selectedCategory
-    const matchesBrand =
-      selectedBrands.length === 0 || selectedBrands.includes(product.brand)
-    const matchesPrice =
-      product.price >= activePriceRange.min && product.price <= activePriceRange.max
-    const matchesRating = product.rating >= selectedRating
+  // Filtering and sorting 56+ products on every render is wasted work,
+  // so only redo it when the products, search or a filter changes.
+  const sortedProducts = useMemo(() => {
+    const filtered = products.filter((product) => {
+      const matchesSearch =
+        product.name.toLowerCase().includes(query) ||
+        product.brand.toLowerCase().includes(query)
+      const matchesCategory =
+        selectedCategory === 'All' || product.category === selectedCategory
+      const matchesBrand =
+        selectedBrands.length === 0 || selectedBrands.includes(product.brand)
+      const matchesPrice =
+        product.price >= activePriceRange.min && product.price <= activePriceRange.max
+      const matchesRating = product.rating >= selectedRating
 
-    return matchesSearch && matchesCategory && matchesBrand && matchesPrice && matchesRating
-  })
+      return matchesSearch && matchesCategory && matchesBrand && matchesPrice && matchesRating
+    })
 
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    if (sortOption === 'price-asc') return a.price - b.price
-    if (sortOption === 'price-desc') return b.price - a.price
-    if (sortOption === 'rating-desc') return b.rating - a.rating
-    if (sortOption === 'newest') return b.newArrival - a.newArrival
-    return 0
-  })
+    return [...filtered].sort((a, b) => {
+      if (sortOption === 'price-asc') return a.price - b.price
+      if (sortOption === 'price-desc') return b.price - a.price
+      if (sortOption === 'rating-desc') return b.rating - a.rating
+      if (sortOption === 'newest') return b.newArrival - a.newArrival
+      return 0
+    })
+  }, [products, query, selectedCategory, selectedBrands, activePriceRange, selectedRating, sortOption])
 
   return (
     <section className="section">
@@ -86,7 +93,7 @@ function Products({ searchTerm, onSearchChange, onViewProduct }) {
 
         <div className="products-toolbar">
           <p className="products-count">
-            {isLoading ? 'Loading products…' : `${sortedProducts.length} products`}
+            {isLoading ? 'Loading products…' : error ? '' : `${sortedProducts.length} products`}
           </p>
           <SortDropdown value={sortOption} onChange={setSortOption} />
         </div>
@@ -114,6 +121,8 @@ function Products({ searchTerm, onSearchChange, onViewProduct }) {
                 <ProductCardSkeleton key={i} />
               ))}
             </div>
+          ) : error ? (
+            <LoadError message={error} onRetry={retry} />
           ) : sortedProducts.length === 0 ? (
             <div className="products-empty-state">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">

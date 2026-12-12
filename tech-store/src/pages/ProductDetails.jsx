@@ -5,7 +5,8 @@ import { categoryGradients } from '../utils/categoryColors'
 import { getProductImagePath } from '../utils/productImage'
 import { useCart } from '../hooks/useCart'
 import { useWishlist } from '../hooks/useWishlist'
-import { products } from '../data/products'
+import { useProducts } from '../hooks/useProducts'
+import LoadError from '../components/LoadError'
 import './ProductDetails.css'
 
 function formatSpecLabel(key) {
@@ -18,6 +19,28 @@ function ProductDetails({ productId, onNavigate, onViewProduct }) {
   const [imageFailed, setImageFailed] = useState(false)
   const { cartItems, addToCart } = useCart()
   const { isInWishlist, toggleWishlist } = useWishlist()
+  const { products, isLoading, error, retry } = useProducts()
+
+  // Wait for the data before deciding the product doesn't exist
+  if (isLoading) {
+    return (
+      <section className="section">
+        <div className="container cart-empty" role="status">
+          <p>Loading product…</p>
+        </div>
+      </section>
+    )
+  }
+
+  if (error) {
+    return (
+      <section className="section">
+        <div className="container">
+          <LoadError message={error} onRetry={retry} />
+        </div>
+      </section>
+    )
+  }
 
   const product = products.find((p) => p.id === productId)
 

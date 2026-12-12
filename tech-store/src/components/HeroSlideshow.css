@@ -9,6 +9,18 @@
   position: relative;
 }
 
+/* Same footprint as a slide, shown while products load */
+.hero-slideshow-placeholder {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.04);
+  animation: hero-placeholder-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes hero-placeholder-pulse {
+  50% { opacity: 0.5; }
+}
+
 .hero-slide {
   position: relative;
   display: block;

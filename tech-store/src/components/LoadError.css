@@ -1,0 +1,23 @@
+.load-error {
+  text-align: center;
+  padding: var(--space-2xl) var(--space-md);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-lg);
+}
+
+.load-error svg {
+  width: 48px;
+  height: 48px;
+  color: var(--color-error);
+  margin-bottom: var(--space-sm);
+}
+
+.load-error h3 {
+  font-size: var(--fs-lg);
+  color: var(--color-text-primary);
+  margin-bottom: 0.3rem;
+}
+
+.load-error p {
+  margin-bottom: var(--space-md);
+}

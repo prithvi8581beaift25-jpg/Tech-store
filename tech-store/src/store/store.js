@@ -1,12 +1,14 @@
 import { configureStore } from '@reduxjs/toolkit'
 import cartReducer from './cartSlice'
 import wishlistReducer from './wishlistSlice'
+import productsReducer from './productsSlice'
 import { loadList, saveList } from '../utils/storage'
 
 export const store = configureStore({
   reducer: {
     cart: cartReducer,
     wishlist: wishlistReducer,
+    products: productsReducer,
   },
   preloadedState: {
     cart: loadList('nexora-cart'),

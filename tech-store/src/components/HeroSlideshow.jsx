@@ -1,25 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { categoryGradients } from '../utils/categoryColors'
 import { getProductImagePath } from '../utils/productImage'
-import { products } from '../data/products'
+import { useProducts } from '../hooks/useProducts'
 import './HeroSlideshow.css'
-
-const slides = products.filter((product) => product.featured)
 
 function HeroSlideshow({ onViewProduct }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [failedImages, setFailedImages] = useState({})
+  const { products } = useProducts()
+  const slides = useMemo(() => products.filter((product) => product.featured), [products])
 
   useEffect(() => {
-    if (isPaused) return
+    if (isPaused || slides.length === 0) return
 
     const timer = setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % slides.length)
     }, 3000)
 
     return () => clearTimeout(timer)
-  }, [isPaused, activeIndex])
+  }, [isPaused, activeIndex, slides.length])
 
   const handleImageError = (id) => {
     setFailedImages((prev) => ({ ...prev, [id]: true }))
@@ -34,6 +34,11 @@ function HeroSlideshow({ onViewProduct }) {
   }
 
   const activeProduct = slides[activeIndex]
+
+  // Keep the space reserved while products are loading (or if they failed)
+  if (!activeProduct) {
+    return <div className="hero-slideshow hero-slideshow-placeholder" aria-hidden="true"></div>
+  }
 
   return (
     <div
